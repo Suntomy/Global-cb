@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Pilgrim — Secure Payment Request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23e8bd5c'/%3E%3Ctext x='50' y='70' font-size='58' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23140f04'%3EG%3C/text%3E%3C/svg%3E">
+<style>
+  body{background:var(--bg);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:34px 16px}
+  .pay-wrap{width:100%;max-width:720px}
+  .pay-brand{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+  .pay-brand .brand-mark{width:38px;height:38px}
+  .pay-card{background:linear-gradient(180deg,#0b1320,#070d16);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .pay-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line-soft);padding-bottom:16px;margin-bottom:16px}
+  .pay-amt{font-size:38px;font-weight:800;letter-spacing:-1px;color:var(--gold)}
+  .pay-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #0e1725;font-size:12.5px}
+  .pay-row span:first-child{color:var(--muted)}
+  .pay-row b{text-align:right}
+  .pay-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:12px}
+  .pay-stamp{margin-top:18px;border:1.5px dashed rgba(232,189,92,.5);border-radius:9px;padding:10px 12px;text-align:center;color:var(--gold);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800}
+  .pay-foot{text-align:center;font-size:10.5px;color:#5d6c82;margin-top:16px;line-height:1.6}
+  .hidden{display:none!important}
+</style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+<div class="pay-wrap">
+  <div class="pay-brand">
+    <div class="brand-mark" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,#f4d488,#d8a53c);display:flex;align-items:center;justify-content:center;color:#140f04">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" width="22" height="22"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.8 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.8-3.9-9S9.4 5.7 12 3Z"/></svg>
+    </div>
+    <div>
+      <div style="font-weight:800;letter-spacing:2px;font-size:13px">GLOBAL PILGRIM</div>
+      <div style="font-size:10px;color:var(--muted)">Secure payment request</div>
+    </div>
+  </div>
+
+  <div id="payErr" class="card hidden">This payment link is invalid or incomplete. Ask the issuer to resend it.</div>
+
+  <div class="pay-card hidden" id="payCard">
+    <div class="pay-top">
+      <div>
+        <div style="font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Amount due</div>
+        <div class="pay-amt" id="pvAmt">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px" id="pvDue"></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;color:var(--muted)">Invoice</div>
+        <div class="mono" style="font-size:12px" id="pvId">—</div>
+        <span class="badge badge-amber" id="pvStatus" style="margin-top:6px">Issued</span>
+      </div>
+    </div>
+
+    <div class="pay-row"><span>Billed to</span><b id="pvBuyer">—</b></div>
+    <div class="pay-row"><span>Description</span><b id="pvDesc">—</b></div>
+    <div class="pay-row"><span>Contract / product</span><b id="pvContract">—</b></div>
+    <div class="pay-row"><span>Beneficiary</span><b>Global Pilgrim Bank Plc</b></div>
+    <div class="pay-row"><span>Account name</span><b id="pvOwner">—</b></div>
+    <div class="pay-row"><span>Account number</span><b id="pvAcct">Released on request</b></div>
+    <div class="pay-row"><span>Reference</span><b class="mono" id="pvRef">—</b></div>
+
+    <div class="pay-note">This link intentionally carries no account number. Settlement details are released by the platform through a verified channel, so the account cannot be scraped or altered from the URL. Quote the reference above on your transfer.</div>
+
+    <div class="flex mt8" style="gap:8px;flex-wrap:wrap">
+      <button class="btn btn-gold" id="pvCopyRef">Copy reference</button>
+      <button class="btn btn-ghost" id="pvRequest">Request account details</button>
+      <button class="btn btn-ghost" id="pvPaid">I have paid</button>
+    </div>
+
+    <div class="pay-stamp">Global Pilgrim — owned by Olawale Abdul-Ganiyu Adeshina</div>
+    <div class="pay-foot">Global Pilgrim Bank Plc · Abuja · Lagos · Port Harcourt · Calabar<br>adeganglobal@gmail.com · +2349030277275</div>
+  </div>
+
+  <div class="pay-foot">Never send funds to an account that does not match this reference. Global Pilgrim will never ask for your PIN, password or card CVV.</div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+(function () {
+  const err = document.getElementById("payErr");
+  const card = document.getElementById("payCard");
+  function showErr() { err.classList.remove("hidden"); }
+
+  let inv = null;
+  try {
+    const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    if (!raw) return showErr();
+    inv = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (!inv || !inv.id || !inv.amt) return showErr();
+  } catch (e) { return showErr(); }
+
+  const money = (minor, cur) => {
+    const c = (GP_CURRENCIES.find(x => x.code === cur) || {});
+    const d = c.decimals == null ? 2 : c.decimals;
+    return (c.symbol || cur + " ") + (minor / Math.pow(10, d)).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+
+  document.getElementById("pvAmt").textContent = money(inv.amt, inv.cur);
+  document.getElementById("pvId").textContent = inv.id;
+  document.getElementById("pvBuyer").textContent = inv.buyer || "—";
+  document.getElementById("pvDesc").textContent = inv.desc || "Payment request";
+  document.getElementById("pvContract").textContent = [inv.contract, inv.product].filter(Boolean).join(" · ") || "—";
+  document.getElementById("pvOwner").textContent = inv.owner || "Olawale Abdul-Ganiyu Adeshina";
+  document.getElementById("pvDue").textContent = inv.due ? "Due " + inv.due : "";
+  document.getElementById("pvRef").textContent = inv.id;
+  card.classList.remove("hidden");
+
+  document.getElementById("pvCopyRef").onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(inv.id);
+    document.getElementById("pvCopyRef").textContent = "Copied";
+  };
+  document.getElementById("pvRequest").onclick = () => {
+    location.href = "mailto:" + (inv.email || "adeganglobal@gmail.com") +
+      "?subject=" + encodeURIComponent("Account details for " + inv.id) +
+      "&body=" + encodeURIComponent("Please release settlement details for invoice " + inv.id + " (" + money(inv.amt, inv.cur) + ").");
+  };
+  document.getElementById("pvPaid").onclick = () => {
+    document.getElementById("pvStatus").textContent = "Awaiting confirmation";
+    document.getElementById("pvStatus").className = "badge badge-blue";
+    document.getElementById("pvPaid").disabled = true;
+    document.getElementById("pvPaid").textContent = "Confirmation pending";
+    alert("Thank you. Quote reference " + inv.id + " on your transfer. Global Pilgrim will confirm receipt against this reference before the invoice is marked paid.");
+  };
+})();
+</script>
+</body>
+</html>

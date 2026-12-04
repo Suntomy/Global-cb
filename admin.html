@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Pilgrim — Owner Administration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23e8bd5c'/%3E%3Ctext x='50' y='70' font-size='58' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23140f04'%3EG%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.8 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.8-3.9-9S9.4 5.7 12 3Z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">GLOBAL PILGRIM</div>
+        <div class="brand-sub">Owner Administration</div>
+      </div>
+    </div>
+
+    <div class="sb-scroll" id="navList"></div>
+
+    <div class="sb-foot">
+      <div class="sb-user">
+        <img src="assets/img/owner.jpg" alt="">
+        <div style="flex:1;min-width:0">
+          <div class="su-name" id="sbName">—</div>
+          <div class="su-role" id="sbRole">Owner</div>
+        </div>
+        <button class="icon-btn" id="logoutBtn" title="Sign out" style="width:28px;height:28px;border:none;background:transparent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="15" height="15"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-toggle" id="menuBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <div class="tb-title" id="pageTitle">Owner Overview</div>
+        <div class="tb-sub" id="pageSub">Institution-wide position</div>
+      </div>
+      <div class="tb-spacer"></div>
+      <div class="tb-pill" id="feedPill">
+        <span class="pulse-dot" id="feedDot"></span>
+        <span id="feedLabel">Market feed</span>
+      </div>
+      <div class="tb-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <b id="clock">--:--:--</b>
+      </div>
+      <button class="icon-btn" id="notifBtn" title="Alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot-badge hidden" id="notifDot"></span>
+      </button>
+    </header>
+
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/market.js"></script>
+<script>
+GP.bootstrap().then(function () {
+  var s = document.createElement("script");
+  s.src = "assets/js/admin.js";
+  document.body.appendChild(s);
+});
+</script>
+</body>
+</html>
