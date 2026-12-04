@@ -811,3 +811,459 @@ GP.icon = function (name, size) {
   }[name] || "";
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="${s}" height="${s}">${p}</svg>`;
 };
+
+{
+   
+/*
+ GLOBAL PILGRIM UNIVERSAL AI ROBOT
+ Version: 1.0.0
+
+ Features:
+ - Automatic startup
+ - Website reading
+ - AI question answering
+ - Writing correction
+ - Error analysis
+ - External research through backend connectors
+ - Connection monitoring
+ - Safe content replacement
+*/
+
+(function () {
+  "use strict";
+
+  if (window.PilgrimRobot) return;
+
+  const CONFIG = {
+    name: "Global Pilgrim AI Robot",
+    version: "1.0.0",
+
+    // Connect this to your real backend.
+    api: "/api/robot",
+
+    autoStart: true,
+    autoRead: false,
+    autoRepair: false,
+    monitorConnection: true,
+
+    maxCharacters: 30000,
+    requestTimeout: 60000
+  };
+
+  class PilgrimRobot {
+    constructor() {
+      this.status = "starting";
+      this.connected = false;
+      this.history = [];
+      this.sources = [
+        "google",
+        "yahoo",
+        "microsoft",
+        "yandex",
+        "amazon",
+        "nasa"
+      ];
+
+      this.observer = null;
+      this.initialized = false;
+    }
+
+    async start() {
+      if (this.initialized) return;
+
+      this.initialized = true;
+      this.status = "running";
+
+      this.createInterface();
+      this.monitorPage();
+      await this.connect();
+
+      console.log(
+        "Global Pilgrim AI Robot activated."
+      );
+
+      this.showStatus();
+    }
+
+    // Connect to the AI backend.
+    async connect() {
+      try {
+        const result = await this.request(
+          "/status",
+          { method: "GET" }
+        );
+
+        this.connected = result.connected === true;
+        this.status = this.connected
+          ? "connected"
+          : "offline";
+
+      } catch (error) {
+        this.connected = false;
+        this.status = "offline";
+      }
+
+      this.showStatus();
+      return this.connected;
+    }
+
+    // Secure API communication.
+    async request(endpoint, options = {}) {
+      const controller = new AbortController();
+
+      const timeout = setTimeout(
+        () => controller.abort(),
+        CONFIG.requestTimeout
+      );
+
+      try {
+        const response = await fetch(
+          CONFIG.api + endpoint,
+          {
+            ...options,
+            credentials: "same-origin",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              ...options.headers
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            "Server error: " + response.status
+          );
+        }
+
+        return await response.json();
+
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    // Read visible website content.
+    readPage() {
+      const elements = document.querySelectorAll(
+        "h1,h2,h3,p,li,article,main,section"
+      );
+
+      const content = Array.from(elements)
+        .filter(element =>
+          element.getClientRects().length > 0
+        )
+        .map(element =>
+          element.innerText.trim()
+        )
+        .filter(Boolean);
+
+      return content.join("\n").slice(
+        0,
+        CONFIG.maxCharacters
+      );
+    }
+
+    // Read an individual document or text.
+    read(input) {
+      if (typeof input === "string") {
+        return input.slice(0, CONFIG.maxCharacters);
+      }
+
+      if (input instanceof File) {
+        throw new Error(
+          "Use the document upload API to read files."
+        );
+      }
+
+      return String(input ?? "");
+    }
+
+    // Ask the AI engine to answer a question.
+    async ask(question) {
+      if (!question.trim()) {
+        throw new Error("Enter a question.");
+      }
+
+      const result = await this.request(
+        "/chat",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            message: question,
+            history: this.history
+          })
+        }
+      );
+
+      const answer = result.answer;
+
+      if (!answer) {
+        throw new Error("No AI answer returned.");
+      }
+
+      this.history.push(
+        { role: "user", content: question },
+        { role: "assistant", content: answer }
+      );
+
+      return answer;
+    }
+
+    // Correct writing and preserve its original meaning.
+    async correct(text) {
+      const result = await this.request(
+        "/correct",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            text: this.read(text),
+            instructions:
+              "Correct grammar, spelling, clarity, " +
+              "technical accuracy and suitability. " +
+              "Preserve the original meaning. " +
+              "Do not invent facts."
+          })
+        }
+      );
+
+      return result.correctedText;
+    }
+
+    // Research using connected external providers.
+    async research(query, providers = this.sources) {
+      const result = await this.request(
+        "/research",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            query,
+            providers
+          })
+        }
+      );
+
+      return result;
+    }
+
+    // Detect and analyse programming errors.
+    async inspectCode(code) {
+      return await this.request(
+        "/inspect-code",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            code,
+            instructions:
+              "Identify syntax errors, logical errors, " +
+              "security weaknesses and missing dependencies. " +
+              "Return proposed corrections and explanations. " +
+              "Never execute untrusted code."
+          })
+        }
+      );
+    }
+
+    // Analyse the current website on request.
+    async analysePage() {
+      const content = this.readPage();
+
+      return await this.ask(
+        "Analyse this website content. Identify " +
+        "missing information, errors and improvements:\n\n" +
+        content
+      );
+    }
+
+    // Watch for changes without secretly transmitting page data.
+    monitorPage() {
+      if (!CONFIG.monitorConnection) return;
+
+      this.observer = new MutationObserver(() => {
+        this.status = this.connected
+          ? "connected"
+          : "offline";
+      });
+
+      this.observer.observe(
+        document.body,
+        {
+          childList: true,
+          subtree: true
+        }
+      );
+    }
+
+    // Display assistant interface.
+    createInterface() {
+      if (document.getElementById("pilgrim-ai-robot")) {
+        return;
+      }
+
+      const panel = document.createElement("div");
+
+      panel.id = "pilgrim-ai-robot";
+
+      panel.innerHTML = `
+        <div id="pilgrim-header">
+          <strong>Global Pilgrim AI Robot</strong>
+          <span id="pilgrim-status">Starting...</span>
+        </div>
+
+        <div id="pilgrim-output">
+          Your AI assistant is ready.
+        </div>
+
+        <textarea
+          id="pilgrim-input"
+          placeholder="Ask anything or give an instruction..."
+        ></textarea>
+
+        <div class="pilgrim-actions">
+          <button id="pilgrim-send">Ask AI</button>
+          <button id="pilgrim-correct">Correct Writing</button>
+          <button id="pilgrim-analyse">Read Page</button>
+        </div>
+      `;
+
+      const style = document.createElement("style");
+
+      style.textContent = `
+        #pilgrim-ai-robot {
+          position: fixed;
+          right: 16px;
+          bottom: 16px;
+          z-index: 2147483000;
+          width: min(360px, calc(100vw - 32px));
+          background: #101827;
+          color: white;
+          border: 1px solid #334155;
+          border-radius: 14px;
+          padding: 14px;
+          font: 14px Arial, sans-serif;
+          box-shadow: 0 8px 35px #0006;
+        }
+
+        #pilgrim-header {
+          display: flex;
+          justify-content: space-between;
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+
+        #pilgrim-status {
+          color: #38d99b;
+          font-size: 11px;
+        }
+
+        #pilgrim-output {
+          background: #1e293b;
+          padding: 12px;
+          border-radius: 8px;
+          max-height: 180px;
+          overflow-y: auto;
+          white-space: pre-wrap;
+          margin-bottom: 10px;
+        }
+
+        #pilgrim-input {
+          width: 100%;
+          min-height: 75px;
+          resize: vertical;
+          box-sizing: border-box;
+          padding: 10px;
+          border-radius: 8px;
+          background: #fff;
+          color: #111;
+        }
+
+        .pilgrim-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 9px;
+        }
+
+        .pilgrim-actions button {
+          flex: 1;
+          padding: 9px 5px;
+          border: 0;
+          border-radius: 6px;
+          background: #1677e8;
+          color: white;
+          cursor: pointer;
+        }
+      `;
+
+      document.head.appendChild(style);
+      document.body.appendChild(panel);
+
+      this.output = panel.querySelector("#pilgrim-output");
+      this.input = panel.querySelector("#pilgrim-input");
+
+      panel.querySelector("#pilgrim-send")
+        .onclick = () => this.run(async () => {
+          return await this.ask(this.input.value);
+        });
+
+      panel.querySelector("#pilgrim-correct")
+        .onclick = () => this.run(async () => {
+          const original = this.input.value;
+          const corrected = await this.correct(original);
+
+          this.input.value = corrected;
+          return corrected;
+        });
+
+      panel.querySelector("#pilgrim-analyse")
+        .onclick = () => this.run(async () => {
+          return await this.analysePage();
+        });
+    }
+
+    async run(task) {
+      this.output.textContent = "Working...";
+
+      try {
+        const result = await task();
+        this.output.textContent =
+          typeof result === "string"
+            ? result
+            : JSON.stringify(result, null, 2);
+
+      } catch (error) {
+        this.output.textContent =
+          "Robot error: " + error.message;
+      }
+    }
+
+    showStatus() {
+      const element =
+        document.getElementById("pilgrim-status");
+
+      if (element) {
+        element.textContent = this.status.toUpperCase();
+      }
+    }
+  }
+
+  const robot = new PilgrimRobot();
+
+  window.PilgrimRobot = robot;
+
+  if (CONFIG.autoStart) {
+    const activate = () => robot.start();
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        activate,
+        { once: true }
+      );
+    } else {
+      activate();
+    }
+  }
+
+})();
+
